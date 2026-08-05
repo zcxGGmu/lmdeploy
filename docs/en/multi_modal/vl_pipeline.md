@@ -79,6 +79,14 @@ response = pipe(('describe this image', image))
 print(response)
 ```
 
+### Estimate VLM input tokens
+
+LMDeploy does not currently expose a standalone public API that predicts the exact token count for every text+image VLM request before inference. Different VLMs may insert image tokens at model-specific positions and expand each image into a model-specific number of visual tokens.
+
+For served requests, use the OpenAI-compatible response `usage.prompt_tokens` as the practical token count after preprocessing. For offline pipeline debugging, enable INFO logs or inspect the model-specific preprocessing output when you need to tune `session_len` for a particular VLM.
+
+As a rule of thumb, adding more images or increasing a model-specific image preprocessing setting, such as InternVL's `max_dynamic_patch`, increases the prompt token budget required by the request.
+
 ### Set sampling parameters
 
 You can change the default sampling parameters of pipeline by passing `GenerationConfig`

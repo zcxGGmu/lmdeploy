@@ -79,6 +79,14 @@ response = pipe(('describe this image', image))
 print(response)
 ```
 
+### 估算 VLM 输入 token 数
+
+LMDeploy 目前没有暴露一个独立的公开 API，用于在推理前精确预测所有 text+image VLM 请求的 token 数。不同 VLM 可能会在模型专用位置插入 image token，并把每张图片扩展成模型专用数量的视觉 token。
+
+对于服务化请求，可以使用 OpenAI 兼容响应中的 `usage.prompt_tokens` 作为预处理后的实用 token 计数。对于离线 pipeline 调试，如果需要为某个 VLM 调整 `session_len`，可以开启 INFO 日志，或检查对应模型的预处理输出。
+
+一般来说，图片越多，或者模型专用图片预处理参数越大（例如 InternVL 的 `max_dynamic_patch`），请求需要的 prompt token 预算就越高。
+
 ### 设置随机采样参数
 
 可通过传入 `GenerationConfig` 修改 pipeline 的生成接口中的默认采样参数。
