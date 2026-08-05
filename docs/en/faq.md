@@ -89,6 +89,23 @@ lmdeploy chat internlm/internlm2_5-7b-chat --cache-max-entry-count 0.2
 lmdeploy serve api_server internlm/internlm2_5-7b-chat --cache-max-entry-count 0.2
 ```
 
+### How do I configure GPU memory utilization like vLLM's `--gpu-memory-utilization`?
+
+Use `cache_max_entry_count` to control the fraction of remaining GPU memory that can be used by the k/v cache after model weights are loaded. In CLI commands, pass `--cache-max-entry-count`; in the pipeline API, set `cache_max_entry_count` in the backend config.
+
+This is not a total-process memory cap. Other allocations, such as model weights and temporary runtime buffers, are managed separately.
+
+```shell
+lmdeploy serve api_server internlm/internlm2_5-7b-chat --cache-max-entry-count 0.8
+```
+
+```python
+from lmdeploy import TurbomindEngineConfig, pipeline
+
+backend_config = TurbomindEngineConfig(cache_max_entry_count=0.8)
+pipe = pipeline('internlm/internlm2_5-7b-chat', backend_config=backend_config)
+```
+
 ## Serve
 
 ### Api Server Fetch Timeout

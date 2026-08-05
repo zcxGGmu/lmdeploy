@@ -88,6 +88,23 @@ lmdeploy chat internlm/internlm2_5-7b-chat --cache-max-entry-count 0.2
 lmdeploy serve api_server internlm/internlm2_5-7b-chat --cache-max-entry-count 0.2
 ```
 
+### 如何配置类似 vLLM `--gpu-memory-utilization` 的显存占比？
+
+使用 `cache_max_entry_count` 控制模型权重加载后，k/v cache 可以使用的剩余 GPU 显存比例。CLI 命令中传入 `--cache-max-entry-count`；pipeline API 中则在 backend config 里设置 `cache_max_entry_count`。
+
+这不是整个进程的显存上限。模型权重、临时 runtime buffer 等其他显存分配会单独管理。
+
+```shell
+lmdeploy serve api_server internlm/internlm2_5-7b-chat --cache-max-entry-count 0.8
+```
+
+```python
+from lmdeploy import TurbomindEngineConfig, pipeline
+
+backend_config = TurbomindEngineConfig(cache_max_entry_count=0.8)
+pipe = pipeline('internlm/internlm2_5-7b-chat', backend_config=backend_config)
+```
+
 ## 服务
 
 ### Api 服务器获取超时
